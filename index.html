@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Sports Links - Home</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="effect.js"></script>
+    <script src="ui-motion.js"></script>
+    <style>
+      /* عرض شريط السكرول */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      /* الخلفية */
+      ::-webkit-scrollbar-track {
+        background: #0b0b0b; /* أسود / غامق */
+      }
+
+      /* المقبض (السكرول نفسه) */
+      ::-webkit-scrollbar-thumb {
+        background-color: #f5c400; /* أصفر */
+        border-radius: 8px;
+        border: 2px solid #0b0b0b;
+      }
+
+      /* عند hover */
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #ffd83d; /* أصفر أفتح */
+      }
+      html,
+      body {
+        width: 100%;
+        overflow-x: hidden;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Gothic A1", Arial, sans-serif;
+      }
+
+      body {
+        background-color: #0c0c0c;
+        color: #fff;
+      }
+
+      /* Header */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 80px;
+        padding: 0 40px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        background-color: transparent;
+        z-index: 1000;
+        transition: background 0.3s;
+      }
+
+      header .logo img {
+        width: 70px;
+        height: auto;
+        display: block;
+      }
+
+      header .header-center {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      header .header-right-slot {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 16px;
+      }
+
+      /* Auth Buttons */
+      .auth-buttons {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .auth-buttons a {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        height: 44px;
+        white-space: nowrap;
+        padding: 0 24px;
+        transition:
+          background 0.2s,
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .login-btn {
+        border: 2px solid #e7a505;
+        background: transparent;
+        color: white;
+      }
+
+      .signup-btn {
+        background: #e7a505;
+        color: #0c0c0c;
+        border: 2px solid #e7a505;
+        font-weight: 800;
+      }
+
+      .login-btn:hover {
+        background-color: rgba(231, 165, 5, 0.15);
+      }
+
+      .signup-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(231, 165, 5, 0.35);
+      }
+
+      /* Hero Section */
+      .hero {
+        background-image: url("https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399222/Clip_path_group_bkjnoq.png");
+        background-size: cover;
+        background-position: center;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0 50px;
+        position: relative;
+        text-align: left;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: -1;
+      }
+
+      .hero-content h1 {
+        font-size: 60px;
+        margin-bottom: 20px;
+      }
+
+      .hero-content p {
+        font-size: 20px;
+        line-height: 1.5;
+      }
+
+      /* شريط الشعارات بعد الهيرو */
+      .group-section {
+        width: 100%;
+        height: 60px; /* ارتفاع القسم */
+        background-color: #0c0c0c; /* خلفية سوداء */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .group-section img {
+        max-width: 955.88px; /* نفس عرض الشعار المطلوب */
+        max-height: 31.28px; /* نفس ارتفاع الشعار */
+        object-fit: contain; /* يحافظ على نسب الصورة */
+      }
+
+      /* === SECTION CONTAINER === */
+      .sports-links-exact {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 95%; /* زيادة العرض قليلاً */
+        margin: 50px auto; /* زيادة المسافة من الأعلى والأسفل */
+        gap: 30px; /* زيادة المسافة بين الجانبين */
+        font-family: Arial, sans-serif;
+      }
+
+      /* === LEFT SIDE === */
+      .left-side {
+        width: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      /* Transparent Logo */
+      .logo-transparent {
+        position: absolute;
+        width: calc(549.05px * 1.2); /* تكبير النسخة الأصلية قليلاً */
+        height: calc(590.23px * 1.1);
+        opacity: 0.22;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      /* Sharp Logo */
+      .logo-sharp {
+        position: relative;
+        width: calc(788.48px * 1.9); /* تكبير النسخة الأصلية */
+        height: auto;
+        max-width: 100%;
+      }
+
+      /* === RIGHT SIDE === */
+      .right-side {
+        width: 50%;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-right: 100px; /* زيادة المسافة من الحافة اليمنى */
+        font-size: 100%; /* تكبير النصوص */
+      }
+
+      /* Main Heading */
+      .right-side h2 {
+        font-size: 32px; /* تكبير العنوان */
+        line-height: 1.3;
+        margin-bottom: 20px; /* زيادة المسافة أسفل العنوان */
+      }
+
+      /* Description Paragraph */
+      .right-side .description {
+        font-size: 18px; /* تكبير النص */
+        line-height: 1.6;
+        margin-bottom: 30px; /* زيادة المسافة أسفل الفقرة */
+      }
+
+      /* Features */
+      .right-side .features {
+        display: flex;
+        flex-direction: column;
+        gap: 15px; /* زيادة المسافة بين الميزات */
+      }
+
+      .right-side .feature h4 {
+        font-size: 20px; /* تكبير عنوان كل ميزة */
+        margin-bottom: 7px;
+      }
+
+      .right-side .feature p {
+        font-size: 15px; /* تكبير نص الميزة */
+        line-height: 1.5;
+      }
+
+      /* === RESPONSIVE ADJUSTMENTS === */
+      @media (max-width: 1200px) {
+        .sports-links-exact {
+          flex-direction: column;
+          width: 95%;
+          margin: 40px auto; /* زيادة المسافة على الموبايل */
+        }
+
+        .left-side,
+        .right-side {
+          width: 100%;
+          padding-right: 0;
+          text-align: center;
+        }
+
+        .logo-transparent {
+          width: calc(549.05px * 0.6);
+          height: auto;
+        }
+
+        .logo-sharp {
+          width: calc(788.48px * 0.9);
+        }
+
+        .right-side h2 {
+          font-size: 28px;
+        }
+
+        .right-side .description {
+          font-size: 17px;
+        }
+
+        .right-side .feature h4 {
+          font-size: 18px;
+        }
+
+        .right-side .feature p {
+          font-size: 15px;
+        }
+      }
+      /* DESCRIPTION */
+      .description {
+        font-size: 23px;
+        line-height: 30px;
+        color: #d0d0d0;
+
+        margin: 0 0 28px 0;
+        max-width: 720px;
+      }
+
+      /* FEATURES */
+      .features {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .feature h4 {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0 0 2px 0;
+      }
+
+      .feature p {
+        font-size: 20px;
+        line-height: 30px;
+        color: #bdbdbd;
+        margin: 0;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Century Gothic", sans-serif;
+      }
+
+      .img-bg {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-size: cover;
+        background-position: center;
+        overflow: hidden;
+      }
+
+      .club-bg {
+        background-image: url("https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399222/Group-2_zmvbp2.png");
+      }
+
+      .solution-bg {
+        background-image: url("https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399224/Group-6_rv5atv.png");
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+      }
+
+      h2 {
+        position: relative;
+        color: #fff;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 25px;
+      }
+
+      .btn-group {
+        position: relative;
+        display: flex;
+        gap: 20px;
+      }
+
+      button {
+        background: #eda503;
+        opacity: 0.75;
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        padding: 10px 25px;
+        border-radius: 50px;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      /* === تعديل المسافة بين السكشنين === */
+      .club-section {
+        margin-bottom: 01cm;
+      }
+
+      .footer {
+        background: #0c0c0c;
+        color: #fff;
+        padding: 60px 0 20px;
+        font-family: "Century Gothic", sans-serif;
+      }
+
+      .footer-top {
+        width: 85%;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 50px;
+      }
+
+      .footer-brand img {
+        width: 190px;
+        margin-bottom: 18px;
+      }
+
+      .footer-brand p {
+        font-size: 15px;
+        opacity: 0.8;
+        line-height: 1.4;
+        max-width: 250px;
+      }
+
+      .footer-info h4,
+      .footer-links h4 {
+        font-size: 16px;
+        font-weight: bold;
+        color: #eda503;
+        margin-bottom: 12px;
+      }
+
+      .footer-info ul,
+      .footer-links ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .footer-info ul li,
+      .footer-links ul li {
+        font-size: 14px;
+        opacity: 0.8;
+        margin-bottom: 7px;
+      }
+
+      .footer-links a {
+        color: #fff;
+        text-decoration: none;
+        transition: opacity 0.2s ease;
+      }
+
+      .footer-links a:hover {
+        opacity: 1;
+      }
+
+      .footer-bottom {
+        width: 100%;
+        text-align: center;
+        margin-top: 40px;
+        font-size: 13px;
+        opacity: 0.6;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        padding-top: 15px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .hero-content h1 {
+          font-size: 40px;
+        }
+
+        .hero-content p {
+          font-size: 16px;
+        }
+
+        .login-btn,
+        .signup-btn {
+          padding: 0 16px;
+          height: 40px;
+          font-size: 13px;
+        }
+
+        header {
+          grid-template-columns: auto 1fr auto;
+          padding: 0 16px;
+        }
+
+        .header-center {
+          display: none;
+        }
+      }
+      html,
+      body {
+        width: 100%;
+        overflow-x: hidden;
+      }
+
+      @keyframes dropdownIn {
+        from {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .account-email {
+        font-size: 12px;
+        opacity: 0.6;
+        padding: 8px 10px;
+      }
+
+      .account-item {
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+
+      .account-item:hover {
+        background: rgba(237, 165, 3, 0.12);
+      }
+
+      .account-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 6px 4px;
+      }
+
+      .account-item.logout {
+        color: #e74c3c;
+      }
+      .header-text {
+        font-size: 13px;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.7);
+        white-space: nowrap;
+      }
+
+      #accountMenu {
+        position: relative;
+        display: none;
+        align-items: center;
+      }
+
+      #accountIcon {
+        width: 80px;
+        cursor: pointer;
+        display: block;
+      }
+
+      .account-dropdown {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 54px;
+        background: #0b0e14;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 8px;
+        min-width: 210px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+        animation: dropdownIn 0.18s ease;
+        z-index: 2000;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <!-- LOGO -->
+      <div class="logo">
+        <img
+          src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+          alt="Sports Links Logo"
+        />
+      </div>
+
+      <!-- CENTER TEXT -->
+      <div class="header-center">
+        <div class="header-text">CONNECT WITH THE SPORTS WORLD</div>
+      </div>
+
+      <!-- RIGHT: AUTH or ACCOUNT -->
+      <div class="header-right-slot">
+        <!-- AUTH BUTTONS (Guest) -->
+        <div id="authButtons" class="auth-buttons">
+          <a href="login.html" class="login-btn">LOGIN</a>
+          <a href="signup.html" class="signup-btn">SIGN UP</a>
+        </div>
+
+        <!-- ACCOUNT MENU (Logged in) -->
+        <div id="accountMenu">
+          <img src="imgs/my-account-logo.png" id="accountIcon" />
+          <div id="accountDropdown" class="account-dropdown">
+            <div id="accountEmail" class="account-email"></div>
+            <div class="account-item" onclick="goToProfile()">My Profile</div>
+            <div class="account-item" onclick="goToEditProfile()">
+              Edit Profile
+            </div>
+            <div class="account-divider"></div>
+            <div class="account-item logout" id="logoutBtn">Logout</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1>WELCOME TO THE SPORTS LINKS!</h1>
+        <p>
+          Step into the ultimate global sports network — where industry leaders,
+          club owners, suppliers,<br />
+          and businesses from every corner of the world connect, collaborate,
+          and grow together.
+        </p>
+      </div>
+    </section>
+
+    <!-- بعد الهيرو مباشرة -->
+    <section class="group-section">
+      <img
+        src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399228/Group-12_zrxsqf.png"
+        alt="Group Logos"
+      />
+    </section>
+
+    <section class="sports-links-exact">
+      <!-- LEFT SIDE -->
+      <div class="left-side">
+        <img
+          src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399221/Group-3_fvvh6r.png"
+          class="logo-transparent"
+          alt=""
+        />
+
+        <img
+          src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399236/Rectangle_krao97.png"
+          class="logo-sharp"
+          alt=""
+        />
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="right-side">
+        <h2>WHAT IS THE SPORTS LINKS?</h2>
+
+        <p class="description">
+          The Sports Links is a global networking platform that connects sports
+          clubs, businesses, brands, and suppliers to build powerful
+          partnerships and unlock sustainable growth across the sports industry.
+        </p>
+
+        <div class="features">
+          <div class="feature">
+            <h4>Easy Networking</h4>
+            <p>
+              Connect effortlessly with sports clubs and businesses worldwide.
+            </p>
+          </div>
+
+          <div class="feature">
+            <h4>Business Opportunities</h4>
+            <p>
+              Access partnerships, sponsorships, and high-value vendor deals.
+            </p>
+          </div>
+
+          <div class="feature">
+            <h4>Innovation & Growth</h4>
+            <p>
+              Scale your presence with smart and future-ready sports solutions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="plans">
+      <div class="plan-card">
+        <div
+          class="plan-image"
+          style="
+            background-image: url(&quot;https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399225/Group-9_nsunng.png&quot;);
+          "
+        >
+          <div class="overlay"></div>
+          <h3>SPORT SOLUTION COMPANIES</h3>
+        </div>
+
+        <div class="plan-body">
+          <h4>MEMBERSHIP</h4>
+          <ul class="features">
+            <li>Personalised venue page in the community</li>
+            <li>Which country do you represent?</li>
+            <li>Get informed and stay up to date</li>
+            <li>Monthly Virtual Events</li>
+            <li>Quarterly Webinars</li>
+            <li>Invitation to the Yearly Physical Event</li>
+            <li>Team in the Global Interclub Tournament</li>
+          </ul>
+          <button class="join-btn">JOIN NOW</button>
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div
+          class="plan-image"
+          style="
+            background-image: url(&quot;https://res.cloudinary.com/dcbxuax2c/image/upload/v1768399224/Group-8_uzujr3.png&quot;);
+          "
+        >
+          <div class="overlay"></div>
+          <h3>SPORT CLUBS</h3>
+        </div>
+
+        <div class="plan-body">
+          <h4>MEMBERSHIP</h4>
+          <ul class="features">
+            <li>Personalised venue page in the community</li>
+            <li>Which country do you represent?</li>
+            <li>Get informed and stay up to date</li>
+            <li>Monthly Virtual Events</li>
+            <li>Quarterly Webinars</li>
+            <li>Invitation to the Yearly Physical Event</li>
+            <li>Team in the Global Interclub Tournament</li>
+          </ul>
+          <button class="join-btn">JOIN NOW</button>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      body {
+        margin: 0;
+        background: #0c0c0c;
+        font-family: "Century Gothic", sans-serif;
+      }
+
+      .plans {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        padding: 80px 20px;
+      }
+
+      .plan-card {
+        width: 100%;
+        max-width: 600px;
+        background: #0b0b0b;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .plan-image {
+        height: 280px;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: center; /* لمركزي العنوان */
+        align-items: center;
+        text-align: center;
+      }
+
+      .plan-image h3 {
+        color: #fff;
+        font-weight: 700;
+        font-size: 24px;
+        z-index: 2;
+        letter-spacing: 0.3px;
+        margin: 0;
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+      }
+
+      .plan-body {
+        padding: 30px 28px 40px;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* لتوسيط كل شيء داخل البطاقة */
+      }
+
+      .plan-body h4 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        letter-spacing: 0.3px;
+      }
+
+      .plan-body ul {
+        list-style: disc; /* جعل القائمة بنقاط */
+        padding-left: 20px;
+        margin: 0 0 28px 0;
+        width: 100%;
+      }
+
+      .plan-body ul li {
+        margin-bottom: 4px; /* قلل المسافة بين المميزات */
+        font-size: 20px; /* كبر الخط شوي */
+        opacity: 0.9;
+        line-height: 1;
+      }
+
+      .join-btn {
+        width: 164px;
+        height: 44px;
+        border: none;
+        border-radius: 22px;
+        background: #eda503;
+        font-weight: 700;
+        font-size: 15px;
+        color: #fff;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 20px; /* مسافة بين النقاط والزر */
+      }
+
+      .join-btn:hover {
+        opacity: 0.9;
+      }
+
+      @media (max-width: 980px) {
+        .plans {
+          flex-direction: column;
+          align-items: center;
+        }
+      }
+    </style>
+    <section class="club-section">
+      <div class="img-bg club-bg">
+        <div class="overlay"></div>
+        <h2>PICK YOUR CLUB SPORT</h2>
+        <div class="btn-group">
+          <button>FOOTBALL</button>
+          <button>BASKETBALL</button>
+          <button>TENNIS</button>
+          <button>GYM/FITNESS</button>
+          <button>OTHER</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="solution-section">
+      <div class="img-bg solution-bg">
+        <div class="overlay"></div>
+        <h2>PICK YOUR SPORT SOLUTION COMPANY</h2>
+        <div class="btn-group">
+          <button>SOFTWARE &amp; APPS</button>
+          <button>MARKETING</button>
+          <button>EQUIPMENT</button>
+          <button>SPONSORS</button>
+          <button>OTHER</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img
+            src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+            alt="Sports Links Logo"
+          />
+        </div>
+
+        <div class="footer-info">
+          <h4>Contact</h4>
+          <ul>
+            <li>Amman, Jordan</li>
+            <li>Email: info@sportslinks.com</li>
+            <li>Phone: +962 7 9000 0000</li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="filter.html">Filter</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="creatprofil.html">Create Profile</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 Sports Links — All Rights Reserved</p>
+      </div>
+    </footer>
+  </body>
+  <script>
+    if (!firebase.apps.length) {
+      firebase.initializeApp({
+        apiKey: "AIzaSyBiXc8jZmd3ZdcOrbCYr9cMYeJlU0kcnRM",
+        authDomain: "the-sports-links.firebaseapp.com",
+        projectId: "the-sports-links",
+      });
+    }
+  </script>
+  <script>
+    // تأثير تغيير خلفية الهيدر عند التمرير
+    let _rafPending = false;
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (_rafPending) return;
+        _rafPending = true;
+        requestAnimationFrame(function () {
+          _rafPending = false;
+          const header = document.querySelector("header");
+          if (window.scrollY > 50) {
+            header.style.background = "rgba(10,10,10,0.95)";
+            header.style.borderBottom = "1px solid rgba(231,165,5,0.2)";
+            header.style.backdropFilter = "blur(14px)";
+            header.style.boxShadow = "0 4px 20px rgba(0,0,0,0.5)";
+          } else {
+            header.style.background = "transparent";
+            header.style.borderBottom = "none";
+            header.style.backdropFilter = "none";
+            header.style.boxShadow = "none";
+          }
+        });
+      },
+      { passive: true },
+    );
+
+    const auth = firebase.auth();
+
+    auth.onAuthStateChanged((user) => {
+      const authButtons = document.getElementById("authButtons");
+      const accountMenu = document.getElementById("accountMenu");
+
+      if (!authButtons || !accountMenu) return;
+
+      if (user) {
+        // مسجّل دخول
+        authButtons.style.display = "none";
+        accountMenu.style.display = "flex";
+        document.getElementById("accountEmail").innerText = user.email;
+      } else {
+        // زائر
+        authButtons.style.display = "flex";
+        accountMenu.style.display = "none";
+      }
+    });
+
+    // Toggle dropdown
+    document.addEventListener("click", (e) => {
+      const icon = document.getElementById("accountIcon");
+      const drop = document.getElementById("accountDropdown");
+      if (!icon || !drop) return;
+
+      if (icon.contains(e.target)) {
+        drop.style.display = drop.style.display === "block" ? "none" : "block";
+      } else {
+        drop.style.display = "none";
+      }
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").onclick = async () => {
+      await auth.signOut();
+      window.location.reload();
+    };
+
+    function goToProfile() {
+      const user = firebase.auth().currentUser;
+      if (user) window.location.href = "profile.html?id=" + user.uid;
+    }
+    function goToEditProfile() {
+      window.location.href = "creatprofil.html?edit=true";
+    }
+  </script>
+</html>

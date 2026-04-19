@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Profile Under Review</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* عرض شريط السكرول */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      /* الخلفية */
+      ::-webkit-scrollbar-track {
+        background: #0b0b0b; /* أسود / غامق */
+      }
+
+      /* المقبض (السكرول نفسه) */
+      ::-webkit-scrollbar-thumb {
+        background-color: #f5c400; /* أصفر */
+        border-radius: 8px;
+        border: 2px solid #0b0b0b;
+      }
+
+      /* عند hover */
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #ffd83d; /* أصفر أفتح */
+      }
+      * {
+        box-sizing: border-box;
+        font-family: "Inter", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #0c0c0c;
+        color: #fff;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* HEADER */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 32px 36px;
+      }
+
+      .header img {
+        height: 55px;
+      }
+
+      .header a {
+        color: #fff;
+        text-decoration: none;
+        border: 1px solid #eda503;
+        padding: 10px 26px;
+        border-radius: 25px;
+        font-size: 15px;
+      }
+
+      /* CONTENT */
+      .wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card {
+        width: 520px;
+        border: 1px solid rgba(237, 165, 3, 0.6);
+        border-radius: 22px;
+        padding: 42px 38px;
+        text-align: center;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.04),
+          rgba(255, 255, 255, 0.01)
+        );
+      }
+
+      .icon {
+        font-size: 54px;
+        margin-bottom: 18px;
+      }
+
+      .card h1 {
+        font-size: 28px;
+        margin: 0 0 16px;
+      }
+
+      .card p {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #cfcfcf;
+        margin-bottom: 34px;
+      }
+
+      /* BUTTON */
+      .btn {
+        display: inline-block;
+        background: #eda503;
+        color: #fff;
+        padding: 12px 36px;
+        border-radius: 24px;
+        text-decoration: none;
+        font-size: 17px;
+      }
+
+      /* FOOTER */
+      .footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 28px;
+        text-align: center;
+        font-size: 14px;
+        color: #9b9b9b;
+      }
+
+      /* ========== FOOTER ========== */
+      .sf-footer {
+        background: #080808;
+        border-top: 1px solid rgba(231, 165, 5, 0.15);
+        color: #fff;
+        padding: 50px 0 0;
+        margin-top: 60px;
+        font-family: "Century Gothic", sans-serif;
+      }
+      .sf-footer-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 40px;
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 1fr;
+        gap: 48px;
+      }
+      .sf-footer-brand img {
+        width: 160px;
+        margin-bottom: 14px;
+        display: block;
+      }
+      .sf-footer-brand p {
+        font-size: 13.5px;
+        opacity: 0.7;
+        line-height: 1.6;
+        max-width: 240px;
+      }
+      .sf-footer-col h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #eda503;
+        margin: 0 0 14px;
+        letter-spacing: 0.5px;
+      }
+      .sf-footer-col ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .sf-footer-col ul li {
+        font-size: 13.5px;
+        opacity: 0.72;
+        margin-bottom: 8px;
+      }
+      .sf-footer-col ul li a {
+        color: #fff;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .sf-footer-col ul li a:hover {
+        color: #eda503;
+      }
+      .sf-footer-bottom {
+        text-align: center;
+        font-size: 12.5px;
+        opacity: 0.5;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 40px;
+        padding: 16px 0;
+      }
+      @media (max-width: 700px) {
+        .sf-footer-inner {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="header">
+      <img
+        src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+        alt="Sports Links"
+      />
+      <a href="index.html">Home</a>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="wrapper">
+      <div class="card">
+        <div class="icon">⏳</div>
+        <h1>Profile Under Review</h1>
+        <p>
+          Thank you for submitting your profile.<br /><br />
+          Our team is currently reviewing your information to ensure quality,
+          accuracy, and trust across the platform.<br /><br />
+          Once approved, your profile will become visible to the community.
+        </p>
+
+        <a href="index.html" class="btn">Go to Home</a>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="sf-footer">
+      <div class="sf-footer-inner">
+        <div class="sf-footer-brand">
+          <img
+            src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+            alt="Sports Links"
+          />
+          <p>
+            The sports business network connecting professionals across the Arab
+            world.
+          </p>
+        </div>
+        <div class="sf-footer-col">
+          <h4>Navigate</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+          </ul>
+        </div>
+        <div class="sf-footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li>Amman, Jordan</li>
+            <li>info@sportslinks.com</li>
+            <li>+962 7 9000 0000</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sf-footer-bottom">
+        &copy; 2026 Sports Links &mdash; All Rights Reserved
+      </div>
+    </footer>
+  </body>
+</html>

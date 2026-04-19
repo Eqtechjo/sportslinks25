@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Sports Business Profile</title>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script src="ui-motion.js"></script>
+    <script>
+      /* ================= Firebase Init ================= */
+      if (!firebase.apps.length) {
+        firebase.initializeApp({
+          apiKey: "AIzaSyBiXc8jZmd3ZdcOrbCYr9cMYeJlU0kcnRM",
+          authDomain: "the-sports-links.firebaseapp.com",
+          projectId: "the-sports-links",
+          storageBucket: "the-sports-links.appspot.com",
+        });
+      }
+    </script>
+
+    <!-- ===== YOUR STYLE (UNCHANGED) ===== -->
+    <style>
+      /* عرض شريط السكرول */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      /* الخلفية */
+      ::-webkit-scrollbar-track {
+        background: #0b0b0b; /* أسود / غامق */
+      }
+
+      /* المقبض (السكرول نفسه) */
+      ::-webkit-scrollbar-thumb {
+        background-color: #f5c400; /* أصفر */
+        border-radius: 8px;
+        border: 2px solid #0b0b0b;
+      }
+
+      /* عند hover */
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #ffd83d; /* أصفر أفتح */
+      }
+      /* ===== Global ===== */
+      * {
+        box-sizing: border-box;
+        font-family: "Century Gothic", Arial, sans-serif;
+      }
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      .account-item {
+        transition:
+          background 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease,
+          opacity 0.2s ease,
+          color 0.2s ease;
+      }
+
+      body {
+        margin: 0;
+        background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+        color: #fff;
+        line-height: 1.5;
+      }
+
+      /* ===== Header ===== */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 25px 60px;
+        background: rgba(0, 0, 0, 0.7);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      header img {
+        width: 90px;
+      }
+
+      header .right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      header .right span {
+        font-size: 13px;
+        opacity: 0.85;
+      }
+
+      header .login {
+        padding: 8px 22px;
+        border: 1px solid #eda503;
+        border-radius: 20px;
+        color: #eda503;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: bold;
+      }
+
+      header .login:hover {
+        background: rgba(237, 165, 3, 0.15);
+      }
+
+      /* ===== Hero ===== */
+      .hero {
+        text-align: center;
+        margin: 50px 20px 40px;
+      }
+
+      .hero h1 {
+        font-size: 36px;
+        margin-bottom: 12px;
+      }
+
+      .hero p {
+        font-size: 15px;
+        opacity: 0.85;
+        max-width: 700px;
+        margin: 0 auto;
+      }
+
+      /* ===== Form Container ===== */
+      #businessProfileForm {
+        width: 750px; /* وسعنا الفورم */
+        max-width: 100%; /* responsive */
+        margin: 20px auto 40px; /* قربناه للـ hero وأقصر المسافة السفلية */
+        padding: 40px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+      }
+
+      /* ===== Typography ===== */
+      label {
+        font-size: 18px;
+        margin-bottom: 6px;
+        display: block;
+      }
+
+      #businessProfileForm input,
+      #businessProfileForm select,
+      #businessProfileForm textarea {
+        width: 100%;
+        background: rgba(237, 165, 3, 0.15);
+        border: 1px solid rgba(237, 165, 3, 0.6);
+        border-radius: 10px;
+        color: #fff;
+        padding: 12px;
+        margin-bottom: 18px;
+        outline: none;
+        font-size: 18px;
+      }
+
+      #businessProfileForm input:focus,
+      #businessProfileForm select:focus,
+      #businessProfileForm textarea:focus {
+        border-color: #eda503;
+        box-shadow: 0 0 8px rgba(237, 165, 3, 0.5);
+      }
+
+      #businessProfileForm input::placeholder,
+      #businessProfileForm textarea::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      textarea {
+        resize: none;
+        min-height: 90px;
+      }
+
+      /* ===== File Inputs ===== */
+      input[type="file"] {
+        padding: 8px;
+        background: rgba(237, 165, 3, 0.08);
+        border-radius: 8px;
+      }
+
+      /* ===== Small Notes ===== */
+      small,
+      .small {
+        font-size: 11px;
+        opacity: 0.7;
+        margin-top: -12px;
+        margin-bottom: 15px;
+        display: block;
+      }
+
+      /* ===== Dropdowns ===== */
+      #businessProfileForm select {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        border: 1px solid rgba(237, 165, 3, 0.6);
+      }
+
+      #businessProfileForm select option {
+        background-color: #0c0c0c;
+        color: #fff;
+      }
+
+      /* ===== Button ===== */
+      #businessProfileForm button {
+        width: 100%;
+        padding: 15px;
+        border-radius: 30px;
+        background: rgba(237, 165, 3, 0.35);
+        border: 1px solid rgba(237, 165, 3, 0.9);
+        color: #fff;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 15px;
+        transition:
+          background 0.2s ease,
+          box-shadow 0.2s ease,
+          transform 0.15s ease,
+          opacity 0.2s ease;
+      }
+
+      #businessProfileForm button:hover {
+        background: rgba(237, 165, 3, 0.55);
+        box-shadow: 0 4px 15px rgba(237, 165, 3, 0.4);
+      }
+
+      #businessProfileForm button:active {
+        transform: translateY(1px);
+      }
+
+      /* ===== Dynamic Sections ===== */
+      #club-type-container,
+      #solution-type-container,
+      #solution-question-container,
+      #sports-container {
+        margin-top: 10px;
+        margin-bottom: 18px;
+      }
+
+      #solution-question {
+        font-weight: bold;
+        color: #fff;
+      }
+
+      /* ===== Responsive ===== */
+      @media (max-width: 600px) {
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+          padding: 20px;
+        }
+
+        .hero h1 {
+          font-size: 28px;
+        }
+
+        .hero p {
+          font-size: 14px;
+        }
+
+        #businessProfileForm {
+          padding: 25px;
+          margin: 20px auto 60px;
+        }
+      }
+
+      /* ===== Footer ===== */
+      footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 32px 36px;
+        margin-top: 120px;
+        background: rgba(0, 0, 0, 0.7);
+      }
+
+      footer p,
+      footer a {
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        color: #9b9b9b;
+        margin: 0;
+        text-decoration: none;
+        opacity: 0.7;
+      }
+
+      footer a:hover {
+        opacity: 1;
+        color: #eda503;
+      }
+
+      footer div {
+        display: flex;
+        gap: 26px;
+      }
+
+      footer > div {
+        max-width: 1080px;
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      /* ===== Custom Checkboxes ===== */
+      #businessProfileForm input[type="checkbox"] {
+        appearance: none; /* إزالة الشكل الافتراضي */
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(237, 165, 3, 0.7);
+        border-radius: 5px;
+        background-color: rgba(0, 0, 0, 0.2);
+        margin-right: 8px;
+        vertical-align: middle;
+        cursor: pointer;
+        position: relative;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+        top: 5px;
+      }
+
+      @media (max-width: 900px) {
+        header {
+          position: static;
+        }
+      }
+
+      /* عند hover على checkbox */
+      #businessProfileForm input[type="checkbox"]:hover {
+        border-color: rgba(237, 165, 3, 1);
+        background-color: rgba(237, 165, 3, 0.1);
+      }
+
+      /* عند تحديد checkbox */
+      #businessProfileForm input[type="checkbox"]:checked {
+        background-color: rgba(237, 165, 3, 0.8);
+        border-color: rgba(237, 165, 3, 0.9);
+      }
+
+      /* علامة الصح داخل checkbox */
+      #businessProfileForm input[type="checkbox"]:checked::after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 10px;
+        width: 4px;
+        height: 9px;
+        border: solid #0c0c0c; /* لون علامة الصح أسود ليكون واضح */
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+
+      /* ========== FOOTER ========== */
+      .sf-footer {
+        background: #080808;
+        border-top: 1px solid rgba(231, 165, 5, 0.15);
+        color: #fff;
+        padding: 50px 0 0;
+        margin-top: 60px;
+        font-family: "Century Gothic", sans-serif;
+      }
+      .sf-footer-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 40px;
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 1fr;
+        gap: 48px;
+      }
+      .sf-footer-brand img {
+        width: 160px;
+        margin-bottom: 14px;
+        display: block;
+      }
+      .sf-footer-brand p {
+        font-size: 13.5px;
+        opacity: 0.7;
+        line-height: 1.6;
+        max-width: 240px;
+      }
+      .sf-footer-col h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #eda503;
+        margin: 0 0 14px;
+        letter-spacing: 0.5px;
+      }
+      .sf-footer-col ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .sf-footer-col ul li {
+        font-size: 13.5px;
+        opacity: 0.72;
+        margin-bottom: 8px;
+      }
+      .sf-footer-col ul li a {
+        color: #fff;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .sf-footer-col ul li a:hover {
+        color: #eda503;
+      }
+      .sf-footer-bottom {
+        text-align: center;
+        font-size: 12.5px;
+        opacity: 0.5;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 40px;
+        padding: 16px 0;
+      }
+      @media (max-width: 700px) {
+        .sf-footer-inner {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <img
+        src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+      />
+
+      <div id="accountMenu" style="position: relative; display: none">
+        <img
+          src="imgs/my-account-logo.png"
+          id="accountIcon"
+          style="width: 100px; cursor: pointer"
+        />
+
+        <div
+          id="accountDropdown"
+          style="
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: #111;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            min-width: 180px;
+            padding: 10px;
+            z-index: 999;
+          "
+        >
+          <div
+            id="accountEmail"
+            style="font-size: 13px; opacity: 0.7; margin-bottom: 10px"
+          ></div>
+          <div id="logoutBtn" style="cursor: pointer; color: #e74c3c">
+            🚪 Sign Out
+          </div>
+        </div>
+      </div>
+    </header>
+    <section class="hero">
+      <h1 id="heroTitle">CREATE YOUR SPORTS BUSINESS PROFILE</h1>
+      <p id="heroSub">
+        Join the global platform where clubs, suppliers, and service providers
+        connect.
+      </p>
+    </section>
+
+    <form id="businessProfileForm" enctype="multipart/form-data">
+      <!-- Profile Name -->
+      <label for="profileName">Profile Name (Max 5 words)</label>
+      <input
+        type="text"
+        id="profileName"
+        name="profileName"
+        maxlength="60"
+        required
+        placeholder="Enter profile name"
+      />
+
+      <!-- Logo Upload -->
+      <label for="logoUpload">Upload Logo</label>
+      <div id="logoPreviewWrap" style="display: none; margin-bottom: 10px">
+        <img
+          id="logoPreview"
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+          style="
+            max-width: 120px;
+            max-height: 80px;
+            border-radius: 8px;
+            border: 1px solid rgba(237, 165, 3, 0.5);
+          "
+        />
+        <button
+          type="button"
+          id="removeLogoBtn"
+          style="
+            display: block;
+            margin-top: 6px;
+            background: transparent;
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+          "
+        >
+          ✕ Remove Logo
+        </button>
+      </div>
+      <input
+        type="file"
+        id="logoUpload"
+        name="logo"
+        accept=".png,.jpg,.jpeg,.svg"
+      />
+      <small>Supported formats: PNG, JPG, SVG | Max size: 2MB</small>
+
+      <!-- Business Type -->
+      <label for="business-type">Business Type</label>
+      <select id="business-type" name="businessType" required>
+        <option value="">Select</option>
+        <option value="club">Sports Club</option>
+        <option value="solution">Sports Solution Provider</option>
+      </select>
+
+      <!-- Club Type Dropdown -->
+      <div id="club-type-container" style="display: none">
+        <label for="club-type">Type of Club</label>
+        <select id="club-type" name="clubType">
+          <option value="">Select Club Type</option>
+          <option value="Multi-Sport Club">Multi-Sport Club</option>
+          <option value="Football Club">Football Club</option>
+          <option value="Basketball Club">Basketball Club</option>
+          <option value="Tennis Club">Tennis Club</option>
+          <option value="Padel Tennis Club">Padel Tennis Club</option>
+          <option value="Gym Club">Gym Club</option>
+        </select>
+      </div>
+
+      <!-- Solution Type Dropdown -->
+      <div id="solution-type-container" style="display: none">
+        <label for="solutionType">Type of Solution</label>
+        <select id="solutionType" name="solutionType">
+          <option value="">Select Solution Type</option>
+          <option value="investments">Investments & Consulting</option>
+          <option value="retreats">Retreats & Trips</option>
+          <option value="tournaments">Tournaments & Events</option>
+          <option value="equipment">Equipment</option>
+          <option value="vending">Vending Machines</option>
+          <option value="construction">Sports Construction</option>
+          <option value="coaching">
+            Skill Development & Coaching Platforms
+          </option>
+          <option value="marketing">Marketing Agencies</option>
+          <option value="sponsors">Sponsors</option>
+          <option value="cameras">Cameras</option>
+          <option value="ai">AI & Streaming</option>
+          <option value="apps">Apps</option>
+          <option value="management">Software & Apps</option>
+        </select>
+      </div>
+
+      <!-- Solution Question -->
+      <div id="solution-question-container" style="display: none">
+        <label id="solution-question"></label>
+      </div>
+
+      <!-- Sports Checkboxes -->
+      <div id="sports-container" style="display: none">
+        <label
+          ><input type="checkbox" name="sports[]" value="Football Club" />
+          Football Club</label
+        ><br />
+        <label
+          ><input type="checkbox" name="sports[]" value="Basketball Club" />
+          Basketball Club</label
+        ><br />
+        <label
+          ><input type="checkbox" name="sports[]" value="Tennis Club" /> Tennis
+          Club</label
+        ><br />
+        <label
+          ><input type="checkbox" name="sports[]" value="Padel Tennis Club" />
+          Padel Tennis Club</label
+        ><br />
+        <label
+          ><input type="checkbox" name="sports[]" value="Gym Club" /> Gym
+          Club</label
+        >
+      </div>
+
+      <!-- Country & City -->
+      <label for="country">Country</label>
+      <select id="country" name="country" required>
+        <option value="">-- Select Country --</option>
+        <option value="Jordan" selected>Jordan</option>
+        <option value="Lebanon">Lebanon</option>
+        <option value="Kuwait">Kuwait</option>
+        <option value="Oman">Oman</option>
+        <option value="Bahrain">Bahrain</option>
+        <option value="UAE">UAE</option>
+        <option value="Qatar">Qatar</option>
+      </select>
+
+      <label for="city">City</label>
+      <select id="city" name="city" required>
+        <option value="">-- Select City --</option>
+      </select>
+
+      <!-- Location -->
+      <label for="Address1">Location Details</label>
+      <input
+        type="text"
+        id="Address1"
+        name="Address1"
+        placeholder="Street name, area, or nearby landmark (max 8 words)"
+      />
+
+      <label for="Address2">Additional Info (Optional)</label>
+      <input
+        type="text"
+        id="Address2"
+        name="Address2"
+        placeholder="Building, apartment number, etc."
+      />
+
+      <!-- Website -->
+      <label for="website">Website (Optional)</label>
+      <input type="url" id="website" name="website" placeholder="https://" />
+
+      <!-- Social Media -->
+      <label>Social Media Names</label>
+      <input type="text" name="instagram" placeholder="Instagram (Optional)" />
+      <input type="text" name="facebook" placeholder="Facebook (Optional)" />
+      <input type="text" name="linkedin" placeholder="LinkedIn (Optional)" />
+
+      <!-- Short About -->
+      <label for="aboutShort">Short Description (Max 15 words)</label>
+      <textarea
+        id="aboutShort"
+        name="aboutShort"
+        rows="2"
+        maxlength="150"
+        required
+      ></textarea>
+
+      <!-- Full About -->
+      <label for="aboutFull">Full Description (Max 250 characters)</label>
+      <textarea
+        id="aboutFull"
+        name="aboutFull"
+        rows="4"
+        maxlength="250"
+        required
+      ></textarea>
+
+      <!-- Image Uploads -->
+      <label for="imagesUpload">
+        Images
+        <br />
+        <small>(Supported formats: PNG, JPG, SVG | Max size: 2MB)</small><br />
+        <small>(Upload up to 5 images)</small>
+      </label>
+      <div id="galleryPreviewWrap" style="display: none; margin-bottom: 10px">
+        <div
+          id="galleryPreview"
+          style="display: flex; flex-wrap: wrap; gap: 8px"
+        ></div>
+        <small style="margin-top: 6px">Click ✕ on an image to remove it</small>
+      </div>
+      <input
+        type="file"
+        id="imagesUpload"
+        name="pictures"
+        accept=".jpg,.jpeg,.png,.svg"
+        multiple
+      />
+
+      <!-- Contact Info -->
+      <label for="contactName">Contact Person Name</label>
+      <input type="text" id="contactName" name="contactName" required />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required />
+
+      <label for="position">Position / Title</label>
+      <input type="text" id="position" name="position" required />
+
+      <button type="submit" id="submitBtn">Join the Network</button>
+    </form>
+
+    <div id="message"></div>
+
+    <footer class="sf-footer">
+      <div class="sf-footer-inner">
+        <div class="sf-footer-brand">
+          <img
+            src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+            alt="Sports Links"
+          />
+          <p>
+            The sports business network connecting professionals across the Arab
+            world.
+          </p>
+        </div>
+        <div class="sf-footer-col">
+          <h4>Navigate</h4>
+          <ul>
+            <li><a href="filter.html">Browse</a></li>
+            <li><a href="community.html">Community</a></li>
+            <li><a href="Discussions.html">Discussions</a></li>
+            <li><a href="question-answer.html">Q&amp;A</a></li>
+            <li><a href="profile.html">My Profile</a></li>
+          </ul>
+        </div>
+        <div class="sf-footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li>Amman, Jordan</li>
+            <li>info@sportslinks.com</li>
+            <li>+962 7 9000 0000</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sf-footer-bottom">
+        &copy; 2026 Sports Links &mdash; All Rights Reserved
+      </div>
+    </footer>
+
+    <script>
+      /* ================= CLOUDINARY ================= */
+      const CLOUD_NAME = "dcbxuax2c";
+      const UPLOAD_PRESET = "sp-links";
+
+      async function uploadToCloudinary(file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", UPLOAD_PRESET);
+
+        const res = await fetch(
+          `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+          {
+            method: "POST",
+            body: formData,
+          },
+        );
+
+        if (!res.ok) {
+          throw new Error("Cloudinary upload failed");
+        }
+
+        const data = await res.json();
+        return data.secure_url;
+      }
+    </script>
+
+    <script>
+      /* ================= FIREBASE INIT ================= */
+      const firebaseConfig = {
+        apiKey: "AIzaSyBiXc8jZmd3ZdcOrbCYr9cMYeJlU0kcnRM",
+        authDomain: "the-sports-links.firebaseapp.com",
+        projectId: "the-sports-links",
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      /* ================= EDIT MODE DETECTION ================= */
+      const isEditMode =
+        new URLSearchParams(window.location.search).get("edit") === "true";
+
+      if (isEditMode) {
+        document.getElementById("heroTitle").textContent = "EDIT YOUR PROFILE";
+        document.getElementById("heroSub").textContent =
+          "Update your information, images, and details below.";
+        document.getElementById("submitBtn").textContent = "Save Changes";
+      }
+
+      /* ================= IMAGE STATE ================= */
+      let existingLogoURL = ""; // URL of current logo from Firestore
+      let logoRemoved = false; // whether user clicked Remove Logo
+      let existingGallery = []; // array of current gallery URLs
+      let removedGalleryURLs = []; // URLs marked for removal
+
+      /* ================= PAGE PROTECTION ================= */
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        const userSnap = await db.collection("users").doc(user.uid).get();
+        if (!userSnap.exists) {
+          await auth.signOut();
+          window.location.href = "login.html";
+          return;
+        }
+        const userData = userSnap.data();
+        const status = userData.status || "Pending";
+
+        if (status === "Pending") {
+          await auth.signOut();
+          window.location.href = "pending.html";
+          return;
+        }
+
+        if (status === "Rejected") {
+          await auth.signOut();
+          alert("Your account has been rejected. Please contact support.");
+          window.location.href = "login.html";
+          return;
+        }
+
+        if (!isEditMode) {
+          if (userData.profileCompleted === true) {
+            window.location.href =
+              status === "Active" ? "filter.html" : "pending.html";
+          }
+          return;
+        }
+
+        if (!userData.profileCompleted) {
+          window.location.href = "creatprofil.html";
+          return;
+        }
+
+        /* =========== LOAD EXISTING DATA INTO FORM =========== */
+        const profileSnap = await db.collection("profiles").doc(user.uid).get();
+        if (!profileSnap.exists) {
+          window.location.href = "creatprofil.html"; // no profile yet
+          return;
+        }
+        const p = profileSnap.data();
+
+        // Text fields
+        document.getElementById("profileName").value = p.profileName || "";
+        document.getElementById("website").value = p.website || "";
+        document.getElementById("Address1").value = p.location1 || "";
+        document.getElementById("Address2").value = p.location2 || "";
+        document.getElementById("aboutShort").value = p.aboutShort || "";
+        document.getElementById("aboutFull").value = p.aboutFull || "";
+        document.getElementById("contactName").value = p.contact?.name || "";
+        document.getElementById("email").value = p.contact?.email || "";
+        document.getElementById("position").value = p.contact?.position || "";
+        document.querySelector("input[name='instagram']").value =
+          p.socials?.instagram || "";
+        document.querySelector("input[name='facebook']").value =
+          p.socials?.facebook || "";
+        document.querySelector("input[name='linkedin']").value =
+          p.socials?.linkedin || "";
+
+        // Business type
+        const btSelect = document.getElementById("business-type");
+        btSelect.value = p.businessType || "";
+        btSelect.dispatchEvent(new Event("change"));
+
+        if (p.businessType === "club") {
+          document.getElementById("club-type").value = p.clubType || "";
+        }
+        if (p.businessType === "solution") {
+          const stSelect = document.getElementById("solutionType");
+          stSelect.value = p.solutionType || "";
+          stSelect.dispatchEvent(new Event("change"));
+        }
+
+        // Sports checkboxes
+        if (Array.isArray(p.sports)) {
+          document.querySelectorAll("input[name='sports[]']").forEach((cb) => {
+            cb.checked = p.sports.includes(cb.value);
+          });
+        }
+
+        // Country & City
+        const countryEl = document.getElementById("country");
+        countryEl.value = p.country || "";
+        countryEl.dispatchEvent(new Event("change"));
+        setTimeout(() => {
+          document.getElementById("city").value = p.city || "";
+        }, 50);
+
+        // Logo preview
+        if (p.images?.logo) {
+          existingLogoURL = p.images.logo;
+          const wrap = document.getElementById("logoPreviewWrap");
+          const img = document.getElementById("logoPreview");
+          img.src = existingLogoURL;
+          wrap.style.display = "block";
+        }
+        document
+          .getElementById("removeLogoBtn")
+          .addEventListener("click", () => {
+            logoRemoved = true;
+            existingLogoURL = "";
+            document.getElementById("logoPreviewWrap").style.display = "none";
+          });
+
+        // Gallery preview
+        if (Array.isArray(p.images?.gallery) && p.images.gallery.length > 0) {
+          existingGallery = [...p.images.gallery];
+          renderGalleryPreviews();
+        }
+      });
+
+      function renderGalleryPreviews() {
+        const container = document.getElementById("galleryPreview");
+        const wrap = document.getElementById("galleryPreviewWrap");
+        container.innerHTML = "";
+        existingGallery.forEach((url, i) => {
+          const div = document.createElement("div");
+          div.style.cssText = "position:relative;display:inline-block";
+          const img = document.createElement("img");
+          img.src = url;
+          img.style.cssText =
+            "width:90px;height:70px;object-fit:cover;border-radius:8px;border:1px solid rgba(237,165,3,0.5)";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "✕";
+          btn.style.cssText =
+            "position:absolute;top:2px;right:2px;background:rgba(231,76,60,0.85);border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px;line-height:1";
+          btn.addEventListener("click", () => {
+            removedGalleryURLs.push(url);
+            existingGallery.splice(i, 1);
+            renderGalleryPreviews();
+          });
+          div.appendChild(img);
+          div.appendChild(btn);
+          container.appendChild(div);
+        });
+        wrap.style.display = existingGallery.length > 0 ? "block" : "none";
+      }
+
+      /* ================= LOGOUT ================= */
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await auth.signOut();
+          window.location.href = "index.html";
+        });
+
+      /* ================= FORM SUBMIT ================= */
+      const form = document.getElementById("businessProfileForm");
+      const msg = document.getElementById("message");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const user = auth.currentUser;
+        if (!user) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        const submitBtn = document.getElementById("submitBtn");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+
+        try {
+          /* ===== LOGO ===== */
+          let logoURL = existingLogoURL; // keep existing by default
+          if (logoRemoved) logoURL = "";
+          if (form.logoUpload.files.length > 0) {
+            logoURL = await uploadToCloudinary(form.logoUpload.files[0]);
+          }
+
+          /* ===== GALLERY ===== */
+          // Start with surviving existing images
+          let galleryURLs = [...existingGallery];
+          // Upload new images (up to 5 total)
+          const newFiles = [...form.imagesUpload.files];
+          const slotsLeft = 5 - galleryURLs.length;
+          for (const file of newFiles.slice(0, slotsLeft)) {
+            const url = await uploadToCloudinary(file);
+            galleryURLs.push(url);
+          }
+
+          /* ===== COLLECT SPORTS ===== */
+          const sports = [
+            ...document.querySelectorAll("input[name='sports[]']:checked"),
+          ].map((cb) => cb.value);
+
+          /* ===== BUILD DATA OBJECT ===== */
+          const profileData = {
+            userId: user.uid,
+            profileName: form.profileName.value,
+            businessType: form.businessType.value,
+            clubType: form.clubType.value || "",
+            solutionType: form.solutionType.value || "",
+            sports: sports.length ? sports : [],
+            country: form.country.value,
+            city: form.city.value,
+            location1: form.Address1.value || "",
+            location2: form.Address2.value || "",
+            website: form.website.value || "",
+            socials: {
+              instagram: form.instagram.value || "",
+              facebook: form.facebook.value || "",
+              linkedin: form.linkedin.value || "",
+            },
+            images: { logo: logoURL, gallery: galleryURLs },
+            aboutShort: form.aboutShort.value,
+            aboutFull: form.aboutFull.value,
+            contact: {
+              name: form.contactName.value,
+              email: form.email.value,
+              position: form.position.value,
+            },
+          };
+
+          const profileRef = db.collection("profiles").doc(user.uid);
+
+          if (isEditMode) {
+            /* ===== UPDATE MODE ===== */
+            profileData.updatedAt =
+              firebase.firestore.FieldValue.serverTimestamp();
+            await profileRef.update(profileData);
+
+            msg.textContent = "Profile updated successfully!";
+            msg.style.color = "lightgreen";
+            setTimeout(() => {
+              window.location.href = "profile.html?id=" + user.uid;
+            }, 1200);
+          } else {
+            /* ===== CREATE MODE ===== */
+            profileData.reviewStatus = "Pending";
+            profileData.createdAt =
+              firebase.firestore.FieldValue.serverTimestamp();
+            await profileRef.set(profileData);
+
+            await db.collection("users").doc(user.uid).update({
+              profileCompleted: true,
+              status: "ProfilePending",
+            });
+
+            msg.textContent =
+              "Profile submitted successfully. Waiting for approval.";
+            msg.style.color = "lightgreen";
+            setTimeout(() => {
+              window.location.href = "pending.html";
+            }, 1200);
+          }
+        } catch (err) {
+          console.error(err);
+          msg.textContent = err.message;
+          msg.style.color = "red";
+          submitBtn.disabled = false;
+          submitBtn.textContent = isEditMode
+            ? "Save Changes"
+            : "Join the Network";
+        }
+      });
+
+      /* ================= DYNAMIC UI ================= */
+      const businessType = document.getElementById("business-type");
+      const clubContainer = document.getElementById("club-type-container");
+      const solutionContainer = document.getElementById(
+        "solution-type-container",
+      );
+      const solutionDropdown = document.getElementById("solutionType");
+      const solutionQuestionContainer = document.getElementById(
+        "solution-question-container",
+      );
+      const solutionQuestion = document.getElementById("solution-question");
+      const sportsContainer = document.getElementById("sports-container");
+
+      const questionsMap = {
+        investments: "Which Sports Do You Focus On?",
+        retreats: "Which Sports or Audiences Are These Trips For?",
+        tournaments: "What Types of Sports Events Do You Organize?",
+        equipment: "What Sports Is Your Equipment Designed For?",
+        vending: "Which Sports Facilities Do You Serve?",
+        construction: "What Types of Sports Facilities Do You Build?",
+        coaching: "What Sports Do You Train For?",
+        marketing: "Which Sports or Clubs Do You Specialize In?",
+        sponsors: "What Types of Sports or Events Do You Sponsor?",
+        cameras: "Which Sports Do Your Cameras Support?",
+        ai: "Which Sports Do You Stream or Analyze?",
+        apps: "Which Sports Do Your Apps Serve?",
+        management: "What Sports Does Your Software Serve?",
+      };
+
+      businessType.addEventListener("change", () => {
+        clubContainer.style.display =
+          businessType.value === "club" ? "block" : "none";
+        solutionContainer.style.display =
+          businessType.value === "solution" ? "block" : "none";
+        solutionQuestionContainer.style.display = "none";
+        sportsContainer.style.display = "none";
+      });
+
+      solutionDropdown.addEventListener("change", () => {
+        const q = questionsMap[solutionDropdown.value];
+        if (q) {
+          solutionQuestion.textContent = q;
+          solutionQuestionContainer.style.display = "block";
+          sportsContainer.style.display = "block";
+        } else {
+          solutionQuestionContainer.style.display = "none";
+          sportsContainer.style.display = "none";
+        }
+      });
+
+      /* ================= CITIES ================= */
+      const citiesByCountry = {
+        Jordan: ["Amman", "Aqaba", "Irbid", "Madaba", "Zarqa"],
+        Lebanon: ["Beirut", "Tripoli", "Sidon"],
+        Kuwait: ["Kuwait City", "Al Ahmadi", "Al Jahra"],
+        Oman: ["Muscat", "Salalah", "Sohar"],
+        Bahrain: ["Manama", "Riffa", "Muharraq"],
+        UAE: ["Dubai", "Abu Dhabi", "Sharjah"],
+        Qatar: ["Doha", "Lusail", "Al Rayyan"],
+      };
+
+      const countrySelect = document.getElementById("country");
+      const citySelect = document.getElementById("city");
+
+      function updateCities() {
+        const cities = citiesByCountry[countrySelect.value] || [];
+        citySelect.innerHTML = '<option value="">-- Select City --</option>';
+
+        cities.forEach((city) => {
+          const opt = document.createElement("option");
+          opt.value = city;
+          opt.textContent = city;
+          citySelect.appendChild(opt);
+        });
+      }
+
+      updateCities();
+      countrySelect.addEventListener("change", updateCities);
+
+      // ===== ACCOUNT MENU (CREATE PROFILE) =====
+      firebase.auth().onAuthStateChanged((user) => {
+        const menu = document.getElementById("accountMenu");
+        if (!menu) return;
+
+        if (!user) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        menu.style.display = "block";
+        document.getElementById("accountEmail").innerText = user.email;
+
+        document.getElementById("logoutBtn").onclick = async () => {
+          await firebase.auth().signOut();
+          window.location.href = "login.html";
+        };
+      });
+
+      // Toggle dropdown
+      document.addEventListener("click", (e) => {
+        const icon = document.getElementById("accountIcon");
+        const drop = document.getElementById("accountDropdown");
+        if (!icon || !drop) return;
+
+        if (icon.contains(e.target)) {
+          drop.style.display =
+            drop.style.display === "block" ? "none" : "block";
+        } else {
+          drop.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>

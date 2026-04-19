@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sports Links</title>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="ui-motion.js"></script>
+    <style>
+      /* عرض شريط السكرول */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      /* الخلفية */
+      ::-webkit-scrollbar-track {
+        background: #0b0b0b; /* أسود / غامق */
+      }
+
+      /* المقبض (السكرول نفسه) */
+      ::-webkit-scrollbar-thumb {
+        background-color: #f5c400; /* أصفر */
+        border-radius: 8px;
+        border: 2px solid #0b0b0b;
+      }
+
+      /* عند hover */
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #ffd83d; /* أصفر أفتح */
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        font-family: "Century Gothic", Arial, sans-serif;
+        background: #0c0c0c;
+      }
+      .page {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        background: url("https://res.cloudinary.com/dcbxuax2c/image/upload/v1768697605/high-angle-palette-balls-field_co1dtu.jpg")
+          center/cover no-repeat;
+        box-shadow: inset 0 0 0 1000px rgba(0, 0, 0, 0.8);
+        padding-bottom: 60px;
+      }
+      .content {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+      }
+      .logo {
+        margin-top: 60px;
+        text-align: center;
+      }
+      .logo img {
+        width: 110px;
+      }
+      .title,
+      .subtitle {
+        text-align: center;
+        font-size: 38px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .title {
+        margin-top: 30px;
+      }
+      .subtitle {
+        margin-top: 6px;
+      }
+      .desc {
+        margin: 16px auto 0;
+        max-width: 720px;
+        text-align: center;
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: #fff;
+      }
+      .section-title {
+        margin-top: 50px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .line {
+        width: 70%;
+        height: 1px;
+        background: #eda503;
+        margin: 18px auto;
+      }
+      .info-box {
+        max-width: 820px;
+        margin: 22px auto;
+        padding: 22px 26px;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 14px;
+        box-shadow: 0 0 14px rgba(237, 165, 3, 0.35);
+      }
+      .info-box h3 {
+        margin-bottom: 10px;
+        font-size: 24px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .info-box p {
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: #fff;
+      }
+      .form {
+        margin: 60px auto 0;
+        width: 500px;
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 14px;
+        padding: 22px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 0 20px rgba(237, 165, 3, 0.35);
+      }
+      .form h4 {
+        color: #fff;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .field {
+        position: relative;
+        margin-bottom: 16px;
+      }
+      .field input {
+        width: 90%;
+        height: 46px;
+        padding-left: 42px;
+        padding-right: 12px;
+        background: rgba(237, 165, 3, 0.18);
+        border: 1px solid rgba(237, 165, 3, 0.6);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 14px;
+        line-height: 46px;
+        outline: none;
+      }
+      .field input::placeholder {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .field::before {
+        content: "";
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        opacity: 0.9;
+      }
+      .field-user::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z'/%3E%3C/svg%3E");
+      }
+      .field-email::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'%3E%3Cpath d='M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z'/%3E%3C/svg%3E");
+      }
+      .field-pass::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'%3E%3Cpath d='M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2z'/%3E%3C/svg%3E");
+      }
+      .options {
+        display: flex;
+        justify-content: space-between;
+        margin: 12px 0 16px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #b3b3b3;
+        cursor: pointer;
+      }
+      .check input {
+        display: none;
+      }
+      .check span {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 1px solid rgba(237, 165, 3, 0.7);
+        position: relative;
+      }
+      .check input:checked + span::after {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        border-radius: 50%;
+        background: #eda503;
+      }
+      button {
+        width: 80%;
+        padding: 14px;
+        margin: 50px auto 0;
+        display: block;
+        background: rgba(237, 165, 3, 0.35);
+        border: 1px solid rgba(237, 165, 3, 0.8);
+        border-radius: 28px;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover {
+        background: rgba(237, 165, 3, 0.5);
+      }
+      .footer {
+        background: #0c0c0c;
+        color: #fff;
+        padding: 60px 0 20px;
+        font-family: "Century Gothic", sans-serif;
+      }
+      .footer-top {
+        width: 85%;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 50px;
+      }
+      .footer-brand img {
+        width: 190px;
+        margin-bottom: 18px;
+      }
+      .footer-info h4,
+      .footer-links h4 {
+        font-size: 16px;
+        font-weight: bold;
+        color: #eda503;
+        margin-bottom: 12px;
+      }
+      .footer-info ul,
+      .footer-links ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .footer-info ul li,
+      .footer-links ul li {
+        font-size: 14px;
+        opacity: 0.8;
+        margin-bottom: 7px;
+      }
+      .footer-links a {
+        color: #fff;
+        text-decoration: none;
+        transition: opacity 0.2s ease;
+      }
+      .footer-links a:hover {
+        opacity: 1;
+      }
+      .footer-bottom {
+        width: 100%;
+        text-align: center;
+        margin-top: 40px;
+        font-size: 13px;
+        opacity: 0.6;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        padding-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="content">
+        <div class="logo">
+          <img
+            src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+            alt="Logo"
+          />
+        </div>
+        <div class="title">JOIN THE SPORTS LINKS</div>
+        <div class="subtitle">WHERE CLUBS & COMPANIES CONNECT</div>
+        <div class="desc">
+          Create your free profile and connect with clubs and sports solution
+          providers from around the world.
+        </div>
+
+        <div class="section-title">WHO IS THE SPORTS LINKS FOR?</div>
+        <div class="line"></div>
+
+        <div class="info-box">
+          <h3>CLUBS</h3>
+          <p>
+            If you run a multi-sport club, football academy, basketball court,
+            tennis center, padel facility, gym/fitness, or training venue.
+          </p>
+          <p>
+            This is your place to discover and connect with top sports solution
+            providers.
+          </p>
+        </div>
+
+        <div class="info-box">
+          <h3>SPORTS SOLUTION PROVIDERS</h3>
+          <p>
+            From technology and construction to coaching, sponsorship,
+            marketing, equipment, and events.
+          </p>
+          <p>
+            The Sports Links helps you connect with clubs to grow your business
+            globally.
+          </p>
+        </div>
+
+        <form class="form">
+          <h4>CREATE NEW ACCOUNT</h4>
+          <div class="field field-user">
+            <input
+              type="text"
+              name="fullname"
+              placeholder="Full Name"
+              required
+            />
+          </div>
+          <div class="field field-email">
+            <input type="email" name="email" placeholder="Email" required />
+          </div>
+          <div class="field field-pass">
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              required
+            />
+          </div>
+          <div class="field field-pass">
+            <input
+              type="password"
+              name="confirm_password"
+              placeholder="Confirm Password"
+              required
+            />
+          </div>
+
+          <div class="options">
+            <label class="check"
+              ><input type="checkbox" name="terms" required /><span></span>I
+              agree to Terms & Conditions</label
+            >
+            <label class="check"
+              ><input type="checkbox" name="newsletter" /><span></span>Subscribe
+              to Newsletter</label
+            >
+          </div>
+
+          <button type="submit">REGISTER</button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img
+            src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+            alt="Logo"
+          />
+        </div>
+        <div class="footer-info">
+          <h4>Contact</h4>
+          <ul>
+            <li>Amman, Jordan</li>
+            <li>Email: info@sportslinks.com</li>
+            <li>Phone: +962 7 9000 0000</li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="filter.html">Filter</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="creatprofil.html">Create Profile</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 Sports Links — All Rights Reserved</div>
+    </footer>
+
+    <script>
+      /* ===== Firebase Config (دمج مباشر) ===== */
+      const firebaseConfig = {
+        apiKey: "AIzaSyBiXc8jZmd3ZdcOrbCYr9cMYeJlU0kcnRM",
+        authDomain: "the-sports-links.firebaseapp.com",
+        projectId: "the-sports-links",
+        storageBucket: "the-sports-links.appspot.com",
+        messagingSenderId: "248259973202",
+        appId: "1:248259973202:web:7843a01219805b66560f8b",
+      };
+
+      // Init Firebase
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      // ===== Signup Logic =====
+      const form = document.querySelector(".form");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fullname = form.fullname.value.trim();
+        const email = form.email.value.trim();
+        const password = form.password.value;
+        const confirmPassword = form.confirm_password.value;
+        const terms = form.terms.checked;
+        const newsletter = form.newsletter.checked;
+
+        if (password.length < 6) {
+          alert("Password must be at least 6 characters!");
+          return;
+        }
+        if (password !== confirmPassword) {
+          alert("Passwords do not match!");
+          return;
+        }
+        if (!terms) {
+          alert("You must accept Terms & Conditions");
+          return;
+        }
+
+        const signupBtn = form.querySelector("button[type='submit']");
+        signupBtn.disabled = true;
+        signupBtn.textContent = "Creating account...";
+
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(
+            email,
+            password,
+          );
+          const user = cred.user;
+
+          await db.collection("users").doc(user.uid).set({
+            fullname,
+            email,
+            status: "Pending",
+            profileCompleted: false,
+            terms: true,
+            newsletter,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          });
+
+          await auth.signOut();
+          form.reset();
+          alert(
+            "Account created successfully. Please wait for admin approval before sign in.",
+          );
+          window.location.href = "pending.html";
+        } catch (err) {
+          console.error(err);
+          alert(err.message);
+          signupBtn.disabled = false;
+          signupBtn.textContent = "CREATE ACCOUNT";
+        }
+      });
+    </script>
+  </body>
+</html>

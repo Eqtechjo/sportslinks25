@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Sports Links</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="ui-motion.js"></script>
+    <style>
+      /* عرض شريط السكرول */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      /* الخلفية */
+      ::-webkit-scrollbar-track {
+        background: #0b0b0b; /* أسود / غامق */
+      }
+
+      /* المقبض (السكرول نفسه) */
+      ::-webkit-scrollbar-thumb {
+        background-color: #f5c400; /* أصفر */
+        border-radius: 8px;
+        border: 2px solid #0b0b0b;
+      }
+
+      /* عند hover */
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #ffd83d; /* أصفر أفتح */
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Century Gothic", sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        background: url("https://res.cloudinary.com/dcbxuax2c/image/upload/v1768702139/Group_1_ksxp15.png")
+          center/cover no-repeat;
+      }
+      .login-card {
+        width: 380px;
+        margin: 140px auto 80px;
+        padding: 60px 40px 45px;
+        border-radius: 18px;
+        background: rgba(20, 45, 55, 0.85);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+      }
+      .avatar-wrapper {
+        position: absolute;
+        top: -55px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .avatar-ring {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 2px solid #a0a0a0;
+        background: #1d4654;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .avatar-ring img {
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+      }
+      .input-group {
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        margin-bottom: 25px;
+        padding-bottom: 6px;
+      }
+      .input-group i {
+        color: #fff;
+        margin-right: 12px;
+      }
+      .input-group input {
+        flex: 1;
+        background: none;
+        border: none;
+        outline: none;
+        color: #fff;
+      }
+      .options {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #fff;
+        margin: 20px 0 30px;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        border-radius: 25px;
+        border: 1px solid #eda503;
+        background: transparent;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eda503;
+        color: #0c0c0c;
+      }
+
+      /* ========== FOOTER ========== */
+      .sf-footer {
+        background: #080808;
+        border-top: 1px solid rgba(231, 165, 5, 0.15);
+        color: #fff;
+        padding: 50px 0 0;
+        margin-top: 60px;
+        font-family: "Century Gothic", sans-serif;
+      }
+      .sf-footer-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 40px;
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 1fr;
+        gap: 48px;
+      }
+      .sf-footer-brand img {
+        width: 160px;
+        margin-bottom: 14px;
+        display: block;
+      }
+      .sf-footer-brand p {
+        font-size: 13.5px;
+        opacity: 0.7;
+        line-height: 1.6;
+        max-width: 240px;
+      }
+      .sf-footer-col h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #eda503;
+        margin: 0 0 14px;
+        letter-spacing: 0.5px;
+      }
+      .sf-footer-col ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .sf-footer-col ul li {
+        font-size: 13.5px;
+        opacity: 0.72;
+        margin-bottom: 8px;
+      }
+      .sf-footer-col ul li a {
+        color: #fff;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .sf-footer-col ul li a:hover {
+        color: #eda503;
+      }
+      .sf-footer-bottom {
+        text-align: center;
+        font-size: 12.5px;
+        opacity: 0.5;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 40px;
+        padding: 16px 0;
+      }
+      @media (max-width: 700px) {
+        .sf-footer-inner {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="login-card">
+      <div class="avatar-wrapper">
+        <div class="avatar-ring">
+          <i
+            class="fa-solid fa-user fa-xs"
+            style="color: #ffffff; font-size: 40px"
+          ></i>
+        </div>
+      </div>
+
+      <form class="form">
+        <div class="input-group">
+          <i class="fa-regular fa-envelope"></i>
+          <input type="email" name="email" placeholder="Email" required />
+        </div>
+
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+          />
+        </div>
+
+        <div class="options">
+          <span></span>
+          <a href="#" onclick="resetPassword()">Forgot Password?</a>
+        </div>
+
+        <button type="submit">LOG IN</button>
+      </form>
+    </div>
+
+    <script>
+      /* Firebase Config */
+      const firebaseConfig = {
+        apiKey: "AIzaSyBiXc8jZmd3ZdcOrbCYr9cMYeJlU0kcnRM",
+        authDomain: "the-sports-links.firebaseapp.com",
+        projectId: "the-sports-links",
+        storageBucket: "the-sports-links.appspot.com",
+        messagingSenderId: "248259973202",
+        appId: "1:248259973202:web:7843a01219805b66560f8b",
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const form = document.querySelector(".form");
+
+      const loginBtn = form.querySelector("button[type='submit']");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const email = form.email.value.trim();
+        const password = form.password.value;
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Signing in...";
+
+        try {
+          const cred = await auth.signInWithEmailAndPassword(email, password);
+          const user = cred.user;
+
+          const doc = await db.collection("users").doc(user.uid).get();
+
+          if (!doc.exists) {
+            await auth.signOut();
+            alert("User data missing");
+            loginBtn.disabled = false;
+            loginBtn.textContent = "LOG IN";
+            return;
+          }
+
+          const userData = doc.data();
+          const status = userData.status || "Pending";
+
+          if (status === "Pending") {
+            await auth.signOut();
+            alert(
+              "Your account is pending approval. Please wait for admin confirmation.",
+            );
+            window.location.href = "pending.html";
+            return;
+          }
+
+          if (status === "Rejected") {
+            await auth.signOut();
+            alert("Your account has been rejected. Please contact support.");
+            loginBtn.disabled = false;
+            loginBtn.textContent = "LOG IN";
+            return;
+          }
+
+          if (!userData.profileCompleted) {
+            if (status === "ApprovedToOnboard") {
+              await db.collection("users").doc(user.uid).update({
+                status: "Onboarding",
+              });
+            }
+            window.location.href = "creatprofil.html";
+          } else if (status === "Active") {
+            window.location.href = "filter.html";
+          } else {
+            window.location.href = "pending.html";
+          }
+        } catch (err) {
+          alert(err.message);
+          loginBtn.disabled = false;
+          loginBtn.textContent = "LOG IN";
+        }
+      });
+
+      /* Reset Password */
+      function resetPassword() {
+        const email = prompt("Enter your email:");
+        if (!email) return;
+
+        auth
+          .sendPasswordResetEmail(email)
+          .then(() => alert("Password reset email sent"))
+          .catch((err) => alert(err.message));
+      }
+    </script>
+
+    <footer class="sf-footer">
+      <div class="sf-footer-inner">
+        <div class="sf-footer-brand">
+          <img
+            src="https://res.cloudinary.com/dcbxuax2c/image/upload/v1768402660/Group_prrfzd.svg"
+            alt="Sports Links"
+          />
+          <p>
+            The sports business network connecting professionals across the Arab
+            world.
+          </p>
+        </div>
+        <div class="sf-footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+          </ul>
+        </div>
+        <div class="sf-footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li>Amman, Jordan</li>
+            <li>info@sportslinks.com</li>
+            <li>+962 7 9000 0000</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sf-footer-bottom">
+        © 2026 Sports Links — All Rights Reserved
+      </div>
+    </footer>
+  </body>
+</html>

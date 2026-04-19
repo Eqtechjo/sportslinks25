@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    function isActive() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == "Active";
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth.uid == uid || isAdmin();
+      allow create: if request.auth.uid == uid;
+      allow update: if request.auth.uid == uid || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /profiles/{pid} {
+      allow read: if isActive() || isAdmin();
+      allow create: if request.auth.uid == pid;
+      allow update: if request.auth.uid == pid || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /posts/{pid} {
+      allow read: if isActive() || isAdmin();
+
+      allow create: if isActive() && (
+        request.resource.data.authorId == request.auth.uid ||
+        request.resource.data.userId == request.auth.uid
+      );
+
+      allow update: if isAdmin() ||
+        (isActive() && resource.data.authorId == request.auth.uid) ||
+        (isActive() && resource.data.userId == request.auth.uid) ||
+        (isActive() && request.resource.data.diff(resource.data).changedKeys().hasOnly(["likes", "likesCount"]));
+
+      allow delete: if isAdmin() ||
+        (isActive() && resource.data.authorId == request.auth.uid) ||
+        (isActive() && resource.data.userId == request.auth.uid);
+
+      match /replies/{rid} {
+        allow read: if isActive() || isAdmin();
+        allow create: if isActive() && request.resource.data.authorId == request.auth.uid;
+        allow update, delete: if isAdmin() ||
+          (isActive() && resource.data.authorId == request.auth.uid);
+      }
+    }
+
+    match /replies/{rid} {
+      allow read: if isActive() || isAdmin();
+      allow create: if isActive() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isAdmin() ||
+        (isActive() && resource.data.authorId == request.auth.uid);
+    }
+    match /stories/{sid} {
+      allow read: if isActive() || isAdmin();
+      allow create: if isActive() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin() ||
+        (isActive() && resource.data.userId == request.auth.uid) ||
+        (isActive() && request.resource.data.diff(resource.data).changedKeys().hasOnly(["viewsCount"]));
+      al low delete: if isAdmin() || (isActive() && resource.data.userId == request.auth.uid);
+    }
+
+  }
+}
